@@ -1,0 +1,33 @@
+# Face Detection Microservice — standalone deployment for GPU machine
+#
+# Usage:
+#   cp docker-compose.yml.example docker-compose.yml
+#   docker compose up -d
+#
+# Requires: NVIDIA GPU + nvidia-container-toolkit
+# Anime-only mode (default): ~1.5GB image, ~50MB VRAM
+# Auto mode (anime + real fallback): build with REQUIREMENTS=requirements.txt
+#
+# Connect from the main Nekonoverse server:
+#   FACE_DETECT_URL=http://<this-machine>:8001/object-detection
+
+services:
+  face-detect:
+    build:
+      context: .
+      # For auto/real mode (includes PyTorch + MTCNN), uncomment:
+      # args:
+      #   REQUIREMENTS: requirements.txt
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      # auto = anime first, real fallback | anime = anime only | real = real only
+      DETECTION_MODE: anime
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
