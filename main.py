@@ -29,6 +29,10 @@ from pydantic import BaseModel, Field
 
 logger = logging.getLogger("face-detect")
 
+# Bump this version when models or detection logic change.
+# nekonoverse will re-detect all images when this version changes.
+VERSION = "1"
+
 DETECTION_MODE = os.environ.get("DETECTION_MODE", "auto")  # auto | anime | real
 ANIME_MODEL_REPO = "deepghs/anime_face_detection"
 ANIME_MODEL_DIR = "face_detect_v0_n"
@@ -305,10 +309,17 @@ async def detect_faces(request: DetectionRequest):
     return results
 
 
+@app.get("/version")
+async def version():
+    """Return the detection version. nekonoverse uses this to decide when to re-detect."""
+    return {"version": VERSION}
+
+
 @app.get("/health")
 async def health():
     return {
         "status": "ok",
+        "version": VERSION,
         "cuda_available": _check_cuda(),
         "detection_mode": DETECTION_MODE,
         "models": {
